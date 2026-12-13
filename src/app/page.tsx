@@ -1,69 +1,58 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { q } from "@/lib/db";
+import { Card, H1, Loading } from "./ui";
+import { IdentityRule } from "./components/IdentityRule";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <>
+      <H1 sub="Estudio boutique de pilates reformer y mat en Pozuelo de Alarcón, 4 instructoras, ~150 alumnas activas.">
+        Núcleo Pilates · una sola ficha por alumna
+      </H1>
+
+      <Card title="Por qué este estudio necesita una única fuente de verdad" className="mb-6">
+        <p className="leading-relaxed text-stone-800">
+          Hoy la misma alumna vive en tres sitios que no se hablan: la app de reservas (donde reserva con su email y su
+          móvil), el TPV de recepción (donde compra el bono y solo deja el email, a veces otro distinto) y el formulario de
+          clase de prueba de Instagram y WhatsApp (donde solo deja nombre y móvil). El estudio cree que tiene más de 700
+          &quot;clientes&quot; y no sabe cuántas personas son en realidad, ni a quién se le acaba el bono esta semana, ni cuántas
+          de las que vinieron a la clase de prueba nunca volvieron, ni a quién puede escribir legalmente. Sin una ficha única
+          por persona no puede recordar a una alumna que renueve antes de que caduque su bono (la venta más fácil que tiene),
+          no puede recuperar a las que dejaron de venir y no puede convertir a las que probaron una vez. El CRM junta las tres
+          fuentes bajo un identificador propio, guarda por qué decidió que dos filas son la misma persona, y deja fuera de
+          cualquier audiencia a quien no ha dado su consentimiento.
+        </p>
+      </Card>
+
+      <div className="mb-6 grid gap-4 md:grid-cols-3">
+        <Card title="Fuente 1 · App de reservas"><p className="text-sm">Cada reserva de clase. Trae nombre, <b>email</b>, <b>móvil</b>, ciudad, tipo de clase, fecha (dd/mm/yyyy) y consentimiento de newsletter.</p></Card>
+        <Card title="Fuente 2 · TPV de recepción"><p className="text-sm">Cada ticket: bonos y productos. Solo trae <b>email</b> (a veces vacío). Ni nombre ni móvil. Fechas yyyy-mm-dd.</p></Card>
+        <Card title="Fuente 3 · Clase de prueba"><p className="text-sm">Formulario de Instagram/WhatsApp. Trae nombre, <b>móvil</b> y ciudad, <b>sin email</b>. Aquí entran los prospectos y su permiso de WhatsApp.</p></Card>
+      </div>
+
+      <Card title="La regla de identidad (se aplica en este orden)" className="mb-6">
+        <Suspense fallback={<Loading />}><IdentityRule /></Suspense>
+        <p className="mt-3 text-sm text-stone-600">Cada decisión queda escrita en la tabla de enlace con su pasada y su método. Detalle en <Link className="underline" href="/modelo">Modelo y regla</Link>.</p>
+      </Card>
+
+      <Suspense fallback={<Loading />}><Headline /></Suspense>
+    </>
+  );
+}
+
+async function Headline() {
+  await connection();
+  const [r] = await q<{ rows: number; people: number; reach: number }>(`select
+    ((select count(*) from src_reservas) + (select count(*) from src_tpv) + (select count(*) from src_prueba))::int as rows,
+    (select count(*) from contact_profile)::int as people,
+    (select count(*) from contact_profile where reachable_email or reachable_whatsapp)::int as reach`);
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      <Card><div className="text-3xl font-semibold tabular-nums">{r.rows}</div><div className="text-sm text-stone-600">filas en las tres fuentes</div></Card>
+      <Card><div className="text-3xl font-semibold tabular-nums">{r.people}</div><div className="text-sm text-stone-600">personas distintas tras resolver la identidad</div></Card>
+      <Card><div className="text-3xl font-semibold tabular-nums">{r.reach}</div><div className="text-sm text-stone-600">personas a las que se puede escribir legalmente por algún canal</div></Card>
     </div>
   );
 }

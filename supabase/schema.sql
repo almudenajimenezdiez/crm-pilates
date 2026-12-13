@@ -7,6 +7,8 @@
 drop view  if exists data_quality cascade;
 drop view  if exists contact_profile cascade;
 drop function if exists segment_members(jsonb) cascade;
+drop function if exists segment_excluded_by_consent(jsonb) cascade;
+drop function if exists segment_rule(jsonb) cascade;
 drop table if exists segment cascade;
 drop table if exists identity_review cascade;
 drop table if exists contact_merge cascade;
@@ -209,6 +211,10 @@ pref as (
   group by contact_id, class_type
   order by contact_id, count(*) desc, class_type
 ),
+first_src as (
+  select distinct on (contact_id) contact_id, source_name as first_source
+  from interaction order by contact_id, occurred_at, interaction_id
+),
 slot as (
   select distinct on (contact_id) contact_id,
          extract(isodow from occurred_at at time zone 'Europe/Madrid')::int as preferred_weekday,
@@ -221,7 +227,8 @@ slot as (
 base as (
   select
     c.contact_id, c.first_name, c.last_name, c.email_norm, c.phone_norm, c.city,
-    c.acquisition_source, c.consent_email, c.consent_email_date, c.consent_email_source,
+    -- captación = fuente de la primera interacción en el tiempo (calculado)
+    coalesce(fs.first_source, c.acquisition_source) as acquisition_source, c.consent_email, c.consent_email_date, c.consent_email_source,
     c.consent_whatsapp, c.consent_whatsapp_date, c.consent_whatsapp_source, c.created_at,
     i.first_seen, i.last_interaction, i.last_activity,
     coalesce(i.classes_total, 0)  as classes_total,
@@ -246,6 +253,7 @@ base as (
   left join last_bono lb on lb.contact_id = c.contact_id
   left join pref p    on p.contact_id  = c.contact_id
   left join slot s    on s.contact_id  = c.contact_id
+  left join first_src fs on fs.contact_id = c.contact_id
   where c.merged_into is null
 )
 select base.*,
@@ -277,13 +285,14 @@ from base;
 --      top_decile              true -> decil 1 por valor
 --      preferred_class_type    "reformer" | "mat" | "barre" | "prenatal"
 -- ---------------------------------------------------------------------
-create function segment_members(criteria jsonb)
+-- segment_rule: SOLO los criterios del usuario. Es interna: la app nunca la
+-- llama directamente, solo a través de las dos funciones de abajo.
+create function segment_rule(criteria jsonb)
 returns setof contact_profile
 language sql stable as $$
   select p.*
   from contact_profile p
   where
-    -- filtros elegidos por el usuario
         (criteria->'lifecycle' is null or jsonb_array_length(criteria->'lifecycle') = 0
            or p.lifecycle in (select jsonb_array_elements_text(criteria->'lifecycle')))
     and (criteria->>'min_recency_days' is null or p.recency_days >= (criteria->>'min_recency_days')::int)
@@ -300,10 +309,29 @@ language sql stable as $$
                                     and current_date)
     and (coalesce((criteria->>'top_decile')::boolean, false) = false or p.value_decile = 1)
     and (criteria->>'preferred_class_type' is null or p.preferred_class_type = criteria->>'preferred_class_type')
-    -- CONSENTIMIENTO: siempre, al fondo de la consulta, nunca desde la interfaz
-    and case coalesce(criteria->>'channel', 'email')
-          when 'whatsapp' then p.reachable_whatsapp
-          else p.reachable_email
+$$;
+
+-- segment_members: la ÚNICA forma de obtener personas de un segmento.
+-- El consentimiento del canal se aplica aquí, al fondo, siempre.
+create function segment_members(criteria jsonb)
+returns setof contact_profile
+language sql stable as $$
+  select r.* from segment_rule(criteria) r
+  where case coalesce(criteria->>'channel', 'email')
+          when 'whatsapp' then r.reachable_whatsapp
+          else r.reachable_email
+        end
+$$;
+
+-- Solo un NÚMERO: cuántas cumplen la regla pero se quedan fuera por no tener
+-- consentimiento (o identificador) en ese canal. Nunca devuelve personas.
+create function segment_excluded_by_consent(criteria jsonb)
+returns integer
+language sql stable as $$
+  select count(*)::int from segment_rule(criteria) r
+  where not case coalesce(criteria->>'channel', 'email')
+          when 'whatsapp' then r.reachable_whatsapp
+          else r.reachable_email
         end
 $$;
 
@@ -345,9 +373,13 @@ alter table interaction         enable row level security;
 alter table segment             enable row level security;
 alter table resolution_run      enable row level security;
 revoke execute on function segment_members(jsonb) from public;
+revoke execute on function segment_rule(jsonb) from public;
+revoke execute on function segment_excluded_by_consent(jsonb) from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
     revoke all on all tables in schema public from anon;
     revoke execute on function segment_members(jsonb) from anon, authenticated;
+    revoke execute on function segment_rule(jsonb) from anon, authenticated;
+    revoke execute on function segment_excluded_by_consent(jsonb) from anon, authenticated;
   end if;
 end $$;

@@ -301,8 +301,10 @@ async function main() {
                     consent_whatsapp = x.consent_whatsapp, consent_whatsapp_date = x.consent_whatsapp_date, consent_whatsapp_source = x.consent_whatsapp_source
                   from json_populate_recordset(null::contact, $1::json) x where x.contact_id = c.contact_id`, [JSON.stringify(consentRows)]);
 
-  // --- Ciclo de vida: se calcula en la vista contact_profile y se copia aquí ---
-  await db.query(`update contact c set lifecycle_stage = p.lifecycle from contact_profile p where p.contact_id = c.contact_id and c.lifecycle_stage <> p.lifecycle`);
+  // --- Ciclo de vida y fuente de captación: se calculan en la vista contact_profile y se copian aquí ---
+  await db.query(`update contact c set lifecycle_stage = p.lifecycle, acquisition_source = p.acquisition_source
+                  from contact_profile p where p.contact_id = c.contact_id
+                    and (c.lifecycle_stage <> p.lifecycle or c.acquisition_source <> p.acquisition_source)`);
 
   // --- Totales de esta ejecución ---
   const totals = (await db.query(`select

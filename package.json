@@ -13,7 +13,8 @@
     "data:load": "tsx scripts/load-sources.mts",
     "resolve": "tsx scripts/resolve.ts",
     "verify": "tsx scripts/verify.mts",
-    "pipeline": "npm run db:schema && npm run data:load && npm run resolve && npm run verify"
+    "pipeline": "npm run db:schema && npm run data:load && npm run resolve && npm run seed:segments && npm run verify",
+    "seed:segments": "tsx scripts/seed-segments.mts"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

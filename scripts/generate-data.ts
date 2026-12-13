@@ -25,7 +25,9 @@ const int = (lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1));
 const chance = (p: number) => rnd() < p;
 function shuffle<T>(a: T[]) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-const TODAY = new Date("2026-12-13T12:00:00Z");
+// "Hoy" para los datos. Fijo para que sea reproducible; si grabas el vídeo
+// semanas después, regenera con la fecha del día:  DATA_TODAY=2027-01-20 npm run data:generate
+const TODAY = new Date(`${process.env.DATA_TODAY ?? "2026-12-13"}T12:00:00Z`);
 const DAY = 86400000;
 const daysAgo = (d: number) => new Date(TODAY.getTime() - d * DAY);
 
@@ -209,7 +211,7 @@ let ticket = 50000;
 const buyers = shuffle(members.filter((m) => !m.tags.includes("email_familiar") || chance(0.5))).slice(0, 78);
 for (const m of buyers) {
   const nPurch = int(1, 3);
-  for (let k = 0; k < nPurch && tpv.length < 120; k++) {
+  for (let k = 0; k < nPurch && tpv.length < 95; k++) {
     const b = pick(BONOS);
     const d = new Date(m.end.getTime() - int(0, Math.max(1, Math.floor((m.end.getTime() - m.start.getTime()) / DAY))) * DAY);
     d.setUTCHours(int(7, 20), int(0, 59), int(0, 59));
@@ -218,11 +220,11 @@ for (const m of buyers) {
   }
 }
 // bonos recientes que van a caducar (para el segmento de reposición)
-for (const m of shuffle(members.filter((m) => m.end.getTime() === TODAY.getTime() && !m.tags.includes("nueva"))).slice(0, 12)) {
-  const b = BONOS[int(0, 1)]; const d = daysAgo(b.amount === 75 ? int(30, 50) : int(70, 95)); d.setUTCHours(int(8, 19), int(0, 59), 0);
+for (const m of shuffle(members.filter((m) => m.end.getTime() === TODAY.getTime() && !m.tags.includes("nueva"))).slice(0, 25)) {
+  const b = BONOS[int(0, 1)]; const d = daysAgo(b.amount === 75 ? int(25, 44) : int(70, 89)); d.setUTCHours(int(8, 19), int(0, 59), 0);
   tpv.push({ row: { ticket_id: `T-${++ticket}`, customer_email: messyEmail(m.email), sold_at: isoDT(d), product: b.product, amount_eur: b.amount.toFixed(2) }, person: m, d: ["bono_por_caducar"] });
 }
-while (tpv.length < 129) { const m = pick(members); const r = pick(RETAIL); const d = sessionDate(m); tpv.push({ row: { ticket_id: `T-${++ticket}`, customer_email: messyEmail(m.email), sold_at: isoDT(d), product: r.product, amount_eur: r.amount.toFixed(2) }, person: m, d: [] }); }
+while (tpv.length < 128) { const m = pick(members); const r = pick(RETAIL); const d = sessionDate(m); tpv.push({ row: { ticket_id: `T-${++ticket}`, customer_email: messyEmail(m.email), sold_at: isoDT(d), product: r.product, amount_eur: r.amount.toFixed(2) }, person: m, d: [] }); }
 for (const s of shopOnly) for (let k = 0; k < int(1, 2); k++) {
   const r = pick(RETAIL); const d = daysAgo(int(5, 600)); d.setUTCHours(int(9, 20), int(0, 59), 0);
   tpv.push({ row: { ticket_id: `T-${++ticket}`, customer_email: messyEmail(s.email), sold_at: isoDT(d), product: r.product, amount_eur: r.amount.toFixed(2) }, person: s, d: ["solo_tienda"] });

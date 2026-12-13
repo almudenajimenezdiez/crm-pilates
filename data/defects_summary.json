@@ -5,8 +5,8 @@
     "prueba": 120,
     "total": 790
   },
-  "personas_reales_en_los_datos": 221,
-  "personas_en_mas_de_una_fuente": 88,
+  "personas_reales_en_los_datos": 223,
+  "personas_en_mas_de_una_fuente": 90,
   "personas_con_dos_emails_mismo_movil": 12,
   "parejas_que_comparten_email": 2,
   "homonimas_mismo_nombre_y_ciudad": 3,
@@ -18,12 +18,12 @@
     "fecha_imposible": 2,
     "telefono_en_nombre": 8,
     "duplicado_exacto": 15,
-    "solo_tienda": 15,
-    "bono_por_caducar": 12,
-    "segunda_solicitud": 4,
+    "solo_tienda": 19,
+    "bono_por_caducar": 25,
     "homonima": 3,
-    "sin_movil": 2,
-    "cambio_movil": 3
+    "segunda_solicitud": 4,
+    "cambio_movil": 3,
+    "sin_movil": 2
   },
   "formatos_fecha": {
     "reservas": "dd/mm/yyyy HH:MM",
