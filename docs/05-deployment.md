@@ -23,7 +23,7 @@ Create accounts on **GitHub**, **Supabase** and **Vercel**. On Supabase and Verc
    ```
    At the end you should see *"src_bookings: 520 rows loaded"* and the verification report. In Supabase's **Table Editor** you will see the tables with data.
 
-   If you prefer clicking: paste `supabase/schema.sql` into the **SQL Editor** and press Run. Then run `npm run data:load`, `npm run resolve` and `npm run seed:segments`.
+   **Without installing anything (browser only):** in Supabase open **SQL Editor → New query**, paste the whole of `supabase/schema.sql` and press **Run**. Then open another new query, paste the whole of `supabase/seed.sql` and press **Run**. `seed.sql` is the output of the load and resolution scripts (`data:load`, `resolve`, `seed:segments`), exported so it can be loaded with one click; the scripts remain in the repo as the reproducible route.
 
 **Security:** the schema turns on Row Level Security on every table **with no policies at all**. That way Supabase's public `anon` key cannot read anything. The site only reads the database from the server, through `DATABASE_URL`, which never reaches the browser (`src/lib/db.ts` imports `server-only`).
 
