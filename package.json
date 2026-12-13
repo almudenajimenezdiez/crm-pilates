@@ -6,7 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --import tsx --test src/lib/*.test.ts",
+    "data:generate": "tsx scripts/generate-data.ts",
+    "db:schema": "tsx scripts/apply-schema.mts",
+    "data:load": "tsx scripts/load-sources.mts",
+    "resolve": "tsx scripts/resolve.ts",
+    "verify": "tsx scripts/verify.mts",
+    "pipeline": "npm run db:schema && npm run data:load && npm run resolve && npm run verify"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

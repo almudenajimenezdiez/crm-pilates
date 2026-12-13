@@ -1,0 +1,80 @@
+{
+  "personas_reales": 220,
+  "contactos_del_crm": 226,
+  "personas_partidas_en_varios_contactos": 7,
+  "de_ellas_detectadas_en_la_cola_de_revision": 6,
+  "contactos_que_juntan_a_varias_personas": 1,
+  "filas_sin_resolver_de_una_persona_real": 12,
+  "filas_sin_resolver_anonimas": 0,
+  "detalle_partidas": [
+    {
+      "persona": "P0077",
+      "contactos": [
+        44,
+        165
+      ],
+      "defectos": "sin_telefono, duplicado_exacto"
+    },
+    {
+      "persona": "P0017",
+      "contactos": [
+        147,
+        231
+      ],
+      "defectos": "cambio_movil"
+    },
+    {
+      "persona": "P0036",
+      "contactos": [
+        101,
+        194
+      ],
+      "defectos": "sin_telefono, bono_por_caducar, cambio_movil"
+    },
+    {
+      "persona": "P0142",
+      "contactos": [
+        156,
+        59
+      ],
+      "defectos": ""
+    },
+    {
+      "persona": "P0131",
+      "contactos": [
+        225,
+        133
+      ],
+      "defectos": "email_vacio, sin_telefono"
+    },
+    {
+      "persona": "P0029",
+      "contactos": [
+        80,
+        169
+      ],
+      "defectos": "cambio_movil"
+    },
+    {
+      "persona": "P0053",
+      "contactos": [
+        112,
+        164
+      ],
+      "defectos": "sin_telefono"
+    }
+  ],
+  "detalle_juntadas": [
+    {
+      "contacto": 59,
+      "personas": [
+        "P0022",
+        "P0142"
+      ],
+      "defectos": [
+        "sin_telefono",
+        ""
+      ]
+    }
+  ]
+}
