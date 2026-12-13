@@ -1,51 +1,51 @@
-// Las seis cifras del panel de calidad. Cada una es una consulta SQL que
-// devuelve el número (n) y su denominador (d). La misma SQL está en
-// supabase/quality.sql para ejecutarla a mano en Supabase.
+// The six numbers of the data quality panel. Each one is a SQL query that
+// returns the figure (n) and its denominator (d). The same SQL lives in
+// supabase/quality.sql so it can be run by hand in Supabase.
 export const QUALITY = [
   {
     key: "email",
-    title: "Contactos con email utilizable",
-    why: "Es el techo de cualquier audiencia de email que se construya.",
-    action: "Las que solo vinieron por la clase de prueba no tienen email: pedirlo en la primera visita a cambio de algo (p. ej. reservar online).",
+    title: "Contacts with a usable email",
+    why: "Caps every email audience the studio will ever build.",
+    action: "People who only came through the trial class have no email: ask for it at their first visit in exchange for something (e.g. online booking).",
     sql: `select count(*) filter (where has_usable_email) as n, count(*) as d from contact_profile`,
   },
   {
     key: "consent",
-    title: "Contactos con consentimiento (email o WhatsApp)",
-    why: "Lo vuelve a limitar, y legalmente este es el techo real.",
-    action: "Pedir el consentimiento en recepción al comprar el bono, que hoy no lo recoge.",
+    title: "Contacts with consent (email or WhatsApp)",
+    why: "Caps it again, and legally this one is the real ceiling.",
+    action: "Collect consent at the front desk when selling a class pack; today the POS does not collect it.",
     sql: `select count(*) filter (where consent_email or consent_whatsapp) as n, count(*) as d from contact_profile`,
   },
   {
     key: "dups",
-    title: "Duplicados encontrados y unificados",
-    why: "Lo que el CRM aporta el primer día: filas que eran alguien que ya conocíamos.",
-    action: "Dejar de contar \"clientes\" por filas: la cifra real de personas es la de contactos.",
+    title: "Duplicates found and merged",
+    why: "What the CRM bought on day one: rows that were someone we already knew.",
+    action: "Stop counting \"customers\" by rows: the real number of people is the number of contacts.",
     sql: `select (select count(*) from contact_source_link) - (select count(*) from contact_profile) as n,
                  (select count(*) from contact_source_link) as d`,
   },
   {
     key: "unresolved",
-    title: "Filas de origen sin resolver",
-    why: "Lo que todavía no se puede atribuir a nadie, dicho con honestidad.",
-    action: "Casi todas son ventas del TPV sin email: que recepción pida el email (o el móvil) en cada ticket.",
-    sql: `select ((select count(*) from src_reservas) + (select count(*) from src_tpv) + (select count(*) from src_prueba))
+    title: "Source rows left unresolved",
+    why: "What still cannot be attributed to anyone, stated honestly.",
+    action: "Almost all are POS sales without an email: the front desk should ask for an email (or mobile) on every ticket.",
+    sql: `select ((select count(*) from src_bookings) + (select count(*) from src_pos) + (select count(*) from src_trial))
                  - (select count(*) from contact_source_link) as n,
-                 (select count(*) from src_reservas) + (select count(*) from src_tpv) + (select count(*) from src_prueba) as d`,
+                 (select count(*) from src_bookings) + (select count(*) from src_pos) + (select count(*) from src_trial) as d`,
   },
   {
     key: "stale",
-    title: "Contactos sin interacción en 24 meses",
-    why: "La base dormida.",
-    action: "Una última campaña de reactivación con fecha de fin; quien no responda sale de las audiencias.",
+    title: "Contacts with no interaction in 24 months",
+    why: "The stale base.",
+    action: "One last reactivation campaign with an end date; whoever does not respond leaves the audiences.",
     sql: `select count(*) filter (where last_interaction is null or last_interaction < now() - interval '24 months') as n,
                  count(*) as d from contact_profile`,
   },
   {
     key: "unreachable",
-    title: "Contactos no contactables por ningún canal",
-    why: "Los que se guardan y no se pueden usar.",
-    action: "Re-permiso a quien tiene email pero no consentimiento, y revisar si merece la pena conservar al resto.",
+    title: "Contacts reachable on no channel",
+    why: "The ones the studio pays to store and cannot use.",
+    action: "Re-permission whoever has an email but no consent, and decide whether the rest are worth keeping.",
     sql: `select count(*) filter (where not reachable_email and not reachable_whatsapp) as n, count(*) as d from contact_profile`,
   },
 ] as const;

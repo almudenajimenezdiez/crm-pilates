@@ -1,9 +1,9 @@
-// Crea (o recrea) todas las tablas, vistas y funciones:  npm run db:schema
-// Equivale a pegar supabase/schema.sql en el SQL Editor de Supabase.
+// Creates (or recreates) every table, view and function:  npm run db:schema
+// Same as pasting supabase/schema.sql into the Supabase SQL Editor.
 import { readFileSync } from "node:fs";
 import { connect } from "./db";
 
 const db = await connect();
 await db.query(readFileSync("supabase/schema.sql", "utf8"));
-console.log("Esquema aplicado.");
+console.log("Schema applied.");
 await db.end();

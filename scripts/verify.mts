@@ -1,9 +1,9 @@
 /**
- * Compara el resultado de la resolución con la verdad de referencia
- * (data/ground_truth.csv, que sale del generador y NUNCA se carga en la base).
+ * Compares the resolution result with the ground truth
+ * (data/ground_truth.csv, produced by the generator and NEVER loaded into the database).
  *   npm run verify
- * Responde: ¿cuántas personas reales hay?, ¿cuántos contactos ha creado el CRM?,
- * ¿a quién ha partido en dos (falta fusionar)? ¿a quién ha juntado por error?
+ * Answers: how many real people are there? how many contacts did the CRM create?
+ * who was split in two (a missed merge)? who was joined by mistake?
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "csv-parse/sync";
@@ -18,7 +18,7 @@ const { rows } = await db.query(`
     union all select c.contact_id, l.root from contact c join live l on c.merged_into = l.contact_id)
   select l.source_name, l.source_row_id, live.root as contact_id, l.match_pass, l.match_method
   from contact_source_link l join live on live.contact_id = l.contact_id`);
-const reviews = (await db.query("select new_contact_id, candidate_contact_id from identity_review where status = 'pendiente'")).rows;
+const reviews = (await db.query("select new_contact_id, candidate_contact_id from identity_review where status = 'pending'")).rows;
 await db.end();
 
 const crm = new Map<string, { contact: number; pass: number; method: string }>();
@@ -38,21 +38,21 @@ for (const t of truth) {
 }
 const split = [...personToContacts.entries()].filter(([, s]) => s.size > 1);
 const wrong = [...contactToPersons.entries()].filter(([, s]) => s.size > 1);
-// ¿la cola de revisión cubre los casos partidos?
+// does the review queue cover the split cases?
 const reviewPairs = new Set(reviews.map((r) => [Number(r.new_contact_id), Number(r.candidate_contact_id)].sort().join("-")));
 const splitCovered = split.filter(([, s]) => { const a = [...s].sort(); return reviewPairs.has(`${a[0]}-${a[1]}`); }).length;
 const why = (p: string) => [...new Set(truth.filter((t) => t.person_key === p).flatMap((t) => t.defects.split("|")).filter(Boolean))].join(", ");
 
 const report = {
-  personas_reales: personToContacts.size,
-  contactos_del_crm: new Set([...crm.values()].map((c) => c.contact)).size,
-  personas_partidas_en_varios_contactos: split.length,
-  de_ellas_detectadas_en_la_cola_de_revision: splitCovered,
-  contactos_que_juntan_a_varias_personas: wrong.length,
-  filas_sin_resolver_de_una_persona_real: unresolvedWithPerson,
-  filas_sin_resolver_anonimas: unresolvedAnon,
-  detalle_partidas: split.map(([p, s]) => ({ persona: p, contactos: [...s], defectos: why(p) })),
-  detalle_juntadas: wrong.map(([c, s]) => ({ contacto: c, personas: [...s], defectos: [...s].map(why) })),
+  real_people: personToContacts.size,
+  crm_contacts: new Set([...crm.values()].map((c) => c.contact)).size,
+  people_split_across_contacts: split.length,
+  of_which_caught_by_review_queue: splitCovered,
+  contacts_joining_several_people: wrong.length,
+  unresolved_rows_of_a_real_person: unresolvedWithPerson,
+  unresolved_anonymous_rows: unresolvedAnon,
+  split_detail: split.map(([p, s]) => ({ person: p, contacts: [...s], defects: why(p) })),
+  joined_detail: wrong.map(([c, s]) => ({ contact: c, people: [...s], defects: [...s].map(why) })),
 };
 writeFileSync("data/verify_report.json", JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));

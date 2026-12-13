@@ -1,4 +1,4 @@
-// Recuento en vivo mientras se cambian los criterios (antes de exportar nada).
+// Live count while the criteria change (before anything is exported).
 import { runSegment } from "@/lib/segment-query";
 import { sanitizeCriteria } from "@/lib/segments";
 

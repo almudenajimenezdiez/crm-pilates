@@ -8,33 +8,33 @@ import { IdentityRule } from "./components/IdentityRule";
 export default function Home() {
   return (
     <>
-      <H1 sub="Estudio boutique de pilates reformer y mat en Pozuelo de Alarcón, 4 instructoras, ~150 alumnas activas.">
-        Núcleo Pilates · una sola ficha por alumna
+      <H1 sub="Boutique reformer and mat pilates studio in Pozuelo de Alarcón (Madrid), 4 instructors, ~150 active clients.">
+        Núcleo Pilates · one record per client
       </H1>
 
-      <Card title="Por qué este estudio necesita una única fuente de verdad" className="mb-6">
+      <Card title="Why this studio needs a single source of truth" className="mb-6">
         <p className="leading-relaxed text-stone-800">
-          Hoy la misma alumna vive en tres sitios que no se hablan: la app de reservas (donde reserva con su email y su
-          móvil), el TPV de recepción (donde compra el bono y solo deja el email, a veces otro distinto) y el formulario de
-          clase de prueba de Instagram y WhatsApp (donde solo deja nombre y móvil). El estudio cree que tiene más de 700
-          &quot;clientes&quot; y no sabe cuántas personas son en realidad, ni a quién se le acaba el bono esta semana, ni cuántas
-          de las que vinieron a la clase de prueba nunca volvieron, ni a quién puede escribir legalmente. Sin una ficha única
-          por persona no puede recordar a una alumna que renueve antes de que caduque su bono (la venta más fácil que tiene),
-          no puede recuperar a las que dejaron de venir y no puede convertir a las que probaron una vez. El CRM junta las tres
-          fuentes bajo un identificador propio, guarda por qué decidió que dos filas son la misma persona, y deja fuera de
-          cualquier audiencia a quien no ha dado su consentimiento.
+          Today the same client lives in three places that do not talk to each other: the booking app (where she books with
+          her email and mobile), the front-desk point of sale (where she buys her class pack and leaves only an email, sometimes
+          a different one) and the trial-class form on Instagram and WhatsApp (where she leaves only a name and a mobile). The
+          studio thinks it has more than 700 &quot;customers&quot; and does not know how many people that really is, whose class
+          pack runs out this week, how many of the people who came to a trial class never came back, or whom it may legally
+          contact. Without one record per person it cannot remind a client to renew before her pack expires (the easiest sale it
+          has), cannot win back the ones who stopped coming and cannot convert the ones who tried once. The CRM joins the three
+          sources under its own identifier, records why it decided two rows are the same person, and keeps anyone who has not
+          given consent out of every audience.
         </p>
       </Card>
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
-        <Card title="Fuente 1 · App de reservas"><p className="text-sm">Cada reserva de clase. Trae nombre, <b>email</b>, <b>móvil</b>, ciudad, tipo de clase, fecha (dd/mm/yyyy) y consentimiento de newsletter.</p></Card>
-        <Card title="Fuente 2 · TPV de recepción"><p className="text-sm">Cada ticket: bonos y productos. Solo trae <b>email</b> (a veces vacío). Ni nombre ni móvil. Fechas yyyy-mm-dd.</p></Card>
-        <Card title="Fuente 3 · Clase de prueba"><p className="text-sm">Formulario de Instagram/WhatsApp. Trae nombre, <b>móvil</b> y ciudad, <b>sin email</b>. Aquí entran los prospectos y su permiso de WhatsApp.</p></Card>
+        <Card title="Source 1 · Booking app"><p className="text-sm">Every class booking. Carries name, <b>email</b>, <b>mobile</b>, city, class type, date (dd/mm/yyyy) and newsletter consent.</p></Card>
+        <Card title="Source 2 · Front-desk POS"><p className="text-sm">Every ticket: class packs and products. Carries only an <b>email</b> (sometimes empty). No name, no mobile. Dates in yyyy-mm-dd.</p></Card>
+        <Card title="Source 3 · Trial class form"><p className="text-sm">Instagram/WhatsApp form. Carries name, <b>mobile</b> and city, <b>no email</b>. This is where prospects and their WhatsApp permission come in.</p></Card>
       </div>
 
-      <Card title="La regla de identidad (se aplica en este orden)" className="mb-6">
+      <Card title="The identity rule (applied in this order)" className="mb-6">
         <Suspense fallback={<Loading />}><IdentityRule /></Suspense>
-        <p className="mt-3 text-sm text-stone-600">Cada decisión queda escrita en la tabla de enlace con su pasada y su método. Detalle en <Link className="underline" href="/modelo">Modelo y regla</Link>.</p>
+        <p className="mt-3 text-sm text-stone-600">Every decision is written to the link table with its pass and method. Details in <Link className="underline" href="/model">Model &amp; rule</Link>.</p>
       </Card>
 
       <Suspense fallback={<Loading />}><Headline /></Suspense>
@@ -45,14 +45,14 @@ export default function Home() {
 async function Headline() {
   await connection();
   const [r] = await q<{ rows: number; people: number; reach: number }>(`select
-    ((select count(*) from src_reservas) + (select count(*) from src_tpv) + (select count(*) from src_prueba))::int as rows,
+    ((select count(*) from src_bookings) + (select count(*) from src_pos) + (select count(*) from src_trial))::int as rows,
     (select count(*) from contact_profile)::int as people,
     (select count(*) from contact_profile where reachable_email or reachable_whatsapp)::int as reach`);
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <Card><div className="text-3xl font-semibold tabular-nums">{r.rows}</div><div className="text-sm text-stone-600">filas en las tres fuentes</div></Card>
-      <Card><div className="text-3xl font-semibold tabular-nums">{r.people}</div><div className="text-sm text-stone-600">personas distintas tras resolver la identidad</div></Card>
-      <Card><div className="text-3xl font-semibold tabular-nums">{r.reach}</div><div className="text-sm text-stone-600">personas a las que se puede escribir legalmente por algún canal</div></Card>
+      <Card><div className="text-3xl font-semibold tabular-nums">{r.rows}</div><div className="text-sm text-stone-600">rows across the three sources</div></Card>
+      <Card><div className="text-3xl font-semibold tabular-nums">{r.people}</div><div className="text-sm text-stone-600">distinct people after identity resolution</div></Card>
+      <Card><div className="text-3xl font-semibold tabular-nums">{r.reach}</div><div className="text-sm text-stone-600">people the studio may legally contact on some channel</div></Card>
     </div>
   );
 }

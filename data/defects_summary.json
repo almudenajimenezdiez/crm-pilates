@@ -1,34 +1,34 @@
 {
-  "filas": {
-    "reservas": 520,
-    "tpv": 150,
-    "prueba": 120,
+  "rows": {
+    "bookings": 520,
+    "pos": 150,
+    "trial": 120,
     "total": 790
   },
-  "personas_reales_en_los_datos": 223,
-  "personas_en_mas_de_una_fuente": 90,
-  "personas_con_dos_emails_mismo_movil": 12,
-  "parejas_que_comparten_email": 2,
-  "homonimas_mismo_nombre_y_ciudad": 3,
-  "clientas_que_cambiaron_de_movil": 3,
-  "defectos_por_fila": {
-    "sin_telefono": 43,
-    "email_vacio": 25,
-    "segundo_email": 19,
-    "fecha_imposible": 2,
-    "telefono_en_nombre": 8,
-    "duplicado_exacto": 15,
-    "solo_tienda": 19,
-    "bono_por_caducar": 25,
-    "homonima": 3,
-    "segunda_solicitud": 4,
-    "cambio_movil": 3,
-    "sin_movil": 2
+  "real_people_in_data": 223,
+  "people_in_more_than_one_source": 90,
+  "people_with_two_emails_same_mobile": 12,
+  "family_members_sharing_an_email": 2,
+  "namesakes_same_name_and_city": 3,
+  "customers_who_changed_mobile": 3,
+  "defects_by_row": {
+    "no_phone": 43,
+    "empty_email": 25,
+    "second_email": 19,
+    "impossible_date": 2,
+    "phone_in_name": 8,
+    "exact_duplicate": 15,
+    "shop_only": 19,
+    "pack_about_to_expire": 25,
+    "namesake": 3,
+    "second_request": 4,
+    "changed_mobile": 3,
+    "no_mobile": 2
   },
-  "formatos_fecha": {
-    "reservas": "dd/mm/yyyy HH:MM",
-    "tpv": "yyyy-mm-dd HH:MM:SS",
-    "prueba": "dd/mm/yyyy"
+  "date_formats": {
+    "bookings": "dd/mm/yyyy HH:MM",
+    "pos": "yyyy-mm-dd HH:MM:SS",
+    "trial": "dd/mm/yyyy"
   },
-  "importes": "en el TPV ~30% usan coma decimal (75,00) y el resto punto (75.00)"
+  "amounts": "in the POS ~30% use a decimal comma (75,00) and the rest a decimal point (75.00)"
 }

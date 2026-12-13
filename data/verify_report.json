@@ -1,78 +1,78 @@
 {
-  "personas_reales": 221,
-  "contactos_del_crm": 227,
-  "personas_partidas_en_varios_contactos": 7,
-  "de_ellas_detectadas_en_la_cola_de_revision": 5,
-  "contactos_que_juntan_a_varias_personas": 1,
-  "filas_sin_resolver_de_una_persona_real": 12,
-  "filas_sin_resolver_anonimas": 0,
-  "detalle_partidas": [
+  "real_people": 221,
+  "crm_contacts": 227,
+  "people_split_across_contacts": 7,
+  "of_which_caught_by_review_queue": 5,
+  "contacts_joining_several_people": 1,
+  "unresolved_rows_of_a_real_person": 12,
+  "unresolved_anonymous_rows": 0,
+  "split_detail": [
     {
-      "persona": "P0077",
-      "contactos": [
+      "person": "P0077",
+      "contacts": [
         41,
         167
       ],
-      "defectos": "sin_telefono, duplicado_exacto"
+      "defects": "no_phone, exact_duplicate"
     },
     {
-      "persona": "P0017",
-      "contactos": [
+      "person": "P0017",
+      "contacts": [
         149,
         234
       ],
-      "defectos": "cambio_movil"
+      "defects": "changed_mobile"
     },
     {
-      "persona": "P0036",
-      "contactos": [
+      "person": "P0036",
+      "contacts": [
         98,
         197
       ],
-      "defectos": "sin_telefono, cambio_movil"
+      "defects": "no_phone, changed_mobile"
     },
     {
-      "persona": "P0142",
-      "contactos": [
+      "person": "P0142",
+      "contacts": [
         157,
         56
       ],
-      "defectos": ""
+      "defects": ""
     },
     {
-      "persona": "P0131",
-      "contactos": [
+      "person": "P0131",
+      "contacts": [
         228,
         133
       ],
-      "defectos": "email_vacio, sin_telefono"
+      "defects": "empty_email, no_phone"
     },
     {
-      "persona": "P0029",
-      "contactos": [
+      "person": "P0029",
+      "contacts": [
         78,
         170
       ],
-      "defectos": "cambio_movil"
+      "defects": "changed_mobile"
     },
     {
-      "persona": "P0053",
-      "contactos": [
+      "person": "P0053",
+      "contacts": [
         109,
         166
       ],
-      "defectos": "sin_telefono"
+      "defects": "no_phone"
     }
   ],
-  "detalle_juntadas": [
+  "joined_detail": [
     {
-      "contacto": 56,
-      "personas": [
+      "contact": 56,
+      "people": [
         "P0022",
         "P0142"
       ],
-      "defectos": [
-        "sin_telefono, bono_por_caducar",
+      "defects": [
+        "no_phone, pack_about_to_expire",
         ""
       ]
     }

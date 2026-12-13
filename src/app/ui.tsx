@@ -1,4 +1,4 @@
-// Piezas visuales compartidas (sin librerías de componentes).
+// Shared visual pieces (no component library).
 import type { ReactNode } from "react";
 
 export function Badge({ ok, children, title }: { ok: boolean; children: ReactNode; title?: string }) {
@@ -10,10 +10,10 @@ export function Badge({ ok, children, title }: { ok: boolean; children: ReactNod
 }
 
 const LC: Record<string, string> = {
-  prospecto: "bg-sky-100 text-sky-800",
-  nueva: "bg-violet-100 text-violet-800",
-  recurrente: "bg-emerald-100 text-emerald-800",
-  inactiva: "bg-amber-100 text-amber-800",
+  prospect: "bg-sky-100 text-sky-800",
+  new: "bg-violet-100 text-violet-800",
+  repeat: "bg-emerald-100 text-emerald-800",
+  lapsed: "bg-amber-100 text-amber-800",
 };
 export function Lifecycle({ stage }: { stage: string }) {
   return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${LC[stage] ?? "bg-stone-100"}`}>{stage}</span>;
@@ -38,7 +38,7 @@ export function Card({ title, children, className = "" }: { title?: ReactNode; c
 }
 
 export function Loading() {
-  return <p className="text-sm text-stone-500">Cargando datos…</p>;
+  return <p className="text-sm text-stone-500">Loading data…</p>;
 }
 
 export const th = "px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-stone-500 border-b border-stone-200";

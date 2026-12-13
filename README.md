@@ -1,64 +1,64 @@
 # Núcleo Pilates · CRM
 
-**CRM en vivo:** `https://TU-PROYECTO.vercel.app` (sin login) · **Datos:** 100 % inventados
+**Live CRM:** `https://YOUR-PROJECT.vercel.app` (no login) · **Data:** 100% invented
 
-## El negocio y el problema
+## The business and the problem
 
-Núcleo Pilates es un estudio boutique de pilates reformer y mat en Pozuelo de Alarcón, con 4 instructoras y unas 150 alumnas activas. La misma alumna aparece en tres sistemas que no se hablan entre sí:
+Núcleo Pilates is a boutique reformer and mat pilates studio in Pozuelo de Alarcón (Madrid), with 4 instructors and about 150 active clients. The same client shows up in three systems that do not talk to each other:
 
-| Fuente | Qué guarda | Cómo identifica a la persona |
+| Source | What it records | How it identifies the person |
 |---|---|---|
-| App de reservas | Cada clase reservada | Nombre, email, móvil |
-| TPV de recepción | Cada bono o producto vendido | Solo email (a veces vacío o distinto) |
-| Formulario de clase de prueba (Instagram/WhatsApp) | Cada solicitud de clase de prueba | Nombre y móvil, **sin email** |
+| Booking app | Every class booked | Name, email, mobile |
+| Front-desk POS | Every class pack or product sold | Email only (sometimes empty or different) |
+| Trial class form (Instagram/WhatsApp) | Every trial class request | Name and mobile, **no email** |
 
-El estudio cree que tiene 790 "clientes" (filas). En realidad son **227 personas**. Sin una ficha única no sabe a quién se le acaba el bono esta semana, quién vino a la clase de prueba y nunca volvió, ni a quién puede escribir legalmente. Este CRM junta las tres fuentes bajo un identificador propio (`contact_id`), guarda por qué decidió que dos filas son la misma persona y deja fuera de toda audiencia a quien no ha dado su consentimiento.
+The studio believes it has 790 "customers" (rows). In fact they are **227 people**. Without a single record it cannot tell whose class pack runs out this week, who came to a trial class and never came back, or whom it may legally contact. This CRM joins the three sources under its own identifier (`contact_id`), records why it decided two rows are the same person, and keeps anyone without consent out of every audience.
 
-## El modelo en un dibujo
+## The model in one picture
 
 ```
-src_reservas ─┐
-src_tpv ──────┼─► contact_source_link ──► contact ◄── interaction
-src_prueba ───┘   (qué fila → qué persona,   │ ▲
-                   con qué regla)             │ └─ merged_into (el ID fusionado apunta al superviviente)
-segment (regla en JSON) ──► segment_members() ──► lista viva, siempre filtrada por consentimiento
+src_bookings ─┐
+src_pos ──────┼─► contact_source_link ──► contact ◄── interaction
+src_trial ────┘   (which row → which person,  │ ▲
+                   by which rule)             │ └─ merged_into (a merged ID points at the survivor)
+segment (rule as JSON) ──► segment_members() ──► live list, always filtered by consent
 ```
 
-Detalle completo: [docs/01-modelo-de-datos.md](docs/01-modelo-de-datos.md)
+Full detail: [docs/01-data-model.md](docs/01-data-model.md)
 
-## La regla de identidad, en cinco líneas
+## The identity rule in five lines
 
-1. **Mismo email normalizado:** es la misma persona y se fusiona. Si el nombre y el móvil son distintos, es un email familiar: no se fusiona y pasa a revisión.
-2. **Sin email, mismo móvil que un único contacto:** se fusiona.
-3. **Mismo móvil en dos contactos con emails distintos:** se fusionan y se marcan. El contacto perdedor queda apuntando al ganador.
-4. **Mismo nombre y misma ciudad, sin nada más en común:** no se fusiona. Va a una cola para que decida una persona.
-5. **Nada coincide:** contacto nuevo, y se cuenta.
+1. **Same normalised email:** same person, merged. If the name and the mobile both differ, it is a shared family email: not merged, sent to review.
+2. **No email, same mobile as exactly one contact:** merged.
+3. **Same mobile on two contacts with different emails:** merged and flagged. The losing contact stays, pointing at the winner.
+4. **Same name and same city, nothing else in common:** not merged. Goes to a queue for a human to decide.
+5. **Nothing matches:** new contact, and counted.
 
-**Recuentos reales (790 filas):** 15 duplicados exactos · **611 por email** (2 de ellas eran emails familiares y no se fusionaron) · **53 por móvil** · **21 marcadas por móvil compartido** (11 fusiones) · **6 en revisión** · **72 sin coincidencia** · **12 sin resolver**.
+**Real counts (790 rows):** 15 exact duplicates · **611 on email** (2 of them shared family emails, not merged) · **53 on mobile** · **21 flagged on a shared mobile** (11 merges) · **6 queued for review** · **72 with no match** · **12 unresolved**.
 
-Comprobado contra la verdad de referencia del generador (`npm run verify`): hay 221 personas reales y el CRM crea 227 contactos. 7 personas quedan partidas en dos contactos (5 de ellas ya están en la cola de revisión) y 1 contacto junta por error a madre e hija.
+Checked against the generator's ground truth (`npm run verify`): there are 221 real people and the CRM creates 227 contacts. 7 people remain split across two contacts (5 of them are already in the review queue), and 1 contact wrongly joins a mother and her daughter.
 
-## Las seis cifras de calidad (en vivo en `/calidad`)
+## The six quality numbers (live at `/quality`)
 
-| Cifra | Valor | Qué debería hacer el estudio |
+| Number | Value | What the studio should do |
 |---|---|---|
-| Contactos con email utilizable | 152 de 227 (67,0 %) | Pedir el email en la primera visita a quien vino por la clase de prueba |
-| Contactos con consentimiento | 150 de 227 (66,1 %) | Recoger el consentimiento en recepción al vender el bono |
-| Duplicados encontrados y unificados | 551 de 778 filas (70,8 %) | Dejar de contar clientes por filas |
-| Filas de origen sin resolver | 12 de 790 (1,5 %) | Que el TPV no acepte tickets sin email ni móvil |
-| Sin interacción en 24 meses | 3 de 227 (1,3 %) | Última campaña de reactivación y, después, purgar |
-| No contactables por ningún canal | 77 de 227 (33,9 %) | Re-permiso a quien tiene email pero no consentimiento |
+| Contacts with a usable email | 152 of 227 (67.0%) | Ask trial-class visitors for their email at their first visit |
+| Contacts with consent | 150 of 227 (66.1%) | Collect consent at the front desk when selling a class pack |
+| Duplicates found and merged | 551 of 778 rows (70.8%) | Stop counting customers by rows |
+| Source rows left unresolved | 12 of 790 (1.5%) | Make the POS refuse tickets with neither email nor mobile |
+| No interaction in 24 months | 3 of 227 (1.3%) | One last reactivation campaign, then purge |
+| Reachable on no channel | 77 of 227 (33.9%) | Re-permission whoever has an email but no consent |
 
-## Activación
+## Activation
 
-Hay dos segmentos que funcionan: **conversión de la clase de prueba** (53 personas, WhatsApp) y **reactivación tras 9 meses sin venir** (23 personas, email). Hay además un trigger, **bono a punto de caducar**, con un 20 % de grupo de control. Todo está en [docs/02-plan-de-activacion.md](docs/02-plan-de-activacion.md).
+Two segments work end to end: **trial class conversion** (53 people, WhatsApp) and **reactivation after 9 months away** (23 people, email). There is also a trigger, **class pack about to expire**, with a 20% control group. All of it is in [docs/02-activation-plan.md](docs/02-activation-plan.md).
 
-## Qué construiría después
+## What I would build next
 
-1. Un formulario de recepción que capture email y consentimiento al vender el bono. Ataca a la vez las cifras 1, 2 y 4.
-2. Fusión asistida en la cola de revisión, comparando además el día y la hora habituales de clase.
-3. Envío real de los segmentos y medición frente al grupo de control.
+1. A front-desk form that captures email and consent when a class pack is sold. It improves numbers 1, 2 and 4 at once.
+2. Assisted merging in the review queue that also compares the usual class day and time.
+3. Actually sending the segments and measuring them against the control group.
 
-## Cómo está hecho
+## How it is built
 
-Next.js + TypeScript + Tailwind · Postgres en Supabase · desplegado en Vercel. Para reproducirlo, sigue [docs/05-despliegue.md](docs/05-despliegue.md) y ejecuta `npm run pipeline` (esquema → carga → resolución → segmentos → verificación). Los tests de normalización se lanzan con `npm test`. Las herramientas de IA usadas y cómo se usaron están en [docs/03-ai-log.md](docs/03-ai-log.md).
+Next.js + TypeScript + Tailwind · Postgres on Supabase · deployed on Vercel. To reproduce it, follow [docs/05-deployment.md](docs/05-deployment.md) and run `npm run pipeline` (schema → load → resolve → segments → verify). The normalisation tests run with `npm test`. The AI tools used, and how they were used, are in [docs/03-ai-log.md](docs/03-ai-log.md).

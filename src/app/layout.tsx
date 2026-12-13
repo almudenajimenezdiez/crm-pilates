@@ -4,20 +4,20 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "CRM · Núcleo Pilates",
-  description: "CRM de un estudio de pilates: una única fuente de verdad sobre cada clienta (datos inventados).",
+  description: "CRM for a pilates studio: a single source of truth for every client (invented data).",
 };
 
 const NAV = [
-  ["/", "Inicio"],
-  ["/contactos", "Contactos"],
-  ["/segmentos", "Segmentos"],
-  ["/calidad", "Calidad de datos"],
-  ["/modelo", "Modelo y regla"],
+  ["/", "Home"],
+  ["/contacts", "Contacts"],
+  ["/segments", "Segments"],
+  ["/quality", "Data quality"],
+  ["/model", "Model & rule"],
 ] as const;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full bg-stone-50 text-stone-900">
         <header className="border-b border-stone-200 bg-white">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
         <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-stone-500">
-          Proyecto académico. Todos los datos son inventados: ningún nombre, email ni teléfono pertenece a una persona real.
+          Academic project. All data is invented: no name, email or phone number belongs to a real person.
         </footer>
       </body>
     </html>

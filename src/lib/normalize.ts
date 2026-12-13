@@ -1,46 +1,46 @@
 /**
- * Normalización: funciones puras. Reciben el valor tal y como llegó y
- * devuelven un valor comparable, o null si no se puede usar.
- * Regla de oro: NUNCA adivinan. Si algo no se entiende, devuelven null.
+ * Normalisation: pure functions. They take the value exactly as it arrived
+ * and return a comparable value, or null if it cannot be used.
+ * Golden rule: they NEVER guess. If something cannot be understood, null.
  */
 
-/** Email: quitar espacios y pasar a minúsculas. Decisión: NO quitamos los
- * puntos ni los +etiquetas de Gmail; dos direcciones distintas se tratan
- * como distintas aunque lleguen al mismo buzón. */
+/** Email: trim and lowercase. Decision: we do NOT strip Gmail dots or
+ * +tags; two different addresses are treated as different even if they
+ * reach the same inbox. */
 export function normEmail(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   const e = raw.trim().toLowerCase();
   if (e === "") return null;
-  // forma mínima: algo@algo.tld, sin espacios ni dos arrobas
+  // minimal shape: something@something.tld, no spaces, no double @
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)) return null;
   return e;
 }
 
-/** Móvil o fijo español: se quitan espacios, guiones, puntos y paréntesis;
- * el prefijo (+34 / 0034 / 34) se unifica a +34. Si no quedan exactamente
- * 9 cifras empezando por 6, 7, 8 o 9, devuelve null. */
+/** Spanish mobile or landline: strip spaces, dashes, dots and brackets;
+ * the country prefix (+34 / 0034 / 34) is unified to +34. If exactly 9
+ * digits starting with 6, 7, 8 or 9 do not remain, returns null. */
 export function normPhone(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   let s = raw.trim();
   if (s === "") return null;
-  if (/[a-z]/i.test(s)) return null;           // letras: no es un teléfono
+  if (/[a-z]/i.test(s)) return null;           // letters: not a phone number
   s = s.replace(/[\s\-.()]/g, "");
   if (s.startsWith("+34")) s = s.slice(3);
   else if (s.startsWith("0034")) s = s.slice(4);
-  else if (s.startsWith("+")) return null;      // otro país: no lo inventamos
+  else if (s.startsWith("+")) return null;      // another country: we do not invent it
   else if (s.length === 11 && s.startsWith("34")) s = s.slice(2);
   if (!/^[6789]\d{8}$/.test(s)) return null;
   return "+34" + s;
 }
 
-/** Quita tildes y diacríticos (María -> Maria). */
+/** Strips accents and diacritics (María -> Maria). */
 export function stripAccents(s: string): string {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
-/** Nombre para COMPARAR (no para mostrar): recorta, colapsa espacios,
- * minúsculas, sin tildes. Si el campo contiene cifras (p. ej. alguien
- * escribió su teléfono en el nombre) devuelve null: no lo arreglamos. */
+/** Name for COMPARISON (not for display): trim, collapse spaces,
+ * lowercase, no accents. If the field contains digits (e.g. someone typed
+ * their phone into the name field) returns null: we do not fix it. */
 export function normName(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   const s = raw.trim().replace(/\s+/g, " ");
@@ -49,8 +49,8 @@ export function normName(raw: string | null | undefined): string | null {
   return stripAccents(s).toLowerCase();
 }
 
-/** Nombre para MOSTRAR: recorta, colapsa espacios y pasa a "Tipo Título"
- * solo si venía todo en mayúsculas o todo en minúsculas. Conserva tildes. */
+/** Name for DISPLAY: trim, collapse spaces, and Title Case only if it
+ * arrived all upper case or all lower case. Keeps accents. */
 export function displayName(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   const s = raw.trim().replace(/\s+/g, " ");
@@ -61,14 +61,14 @@ export function displayName(raw: string | null | undefined): string | null {
   return s;
 }
 
-/** Divide un nombre completo en nombre + apellidos (primera palabra / resto). */
+/** Splits a full name into first name + surnames (first word / rest). */
 export function splitName(display: string | null): { first: string | null; last: string | null } {
   if (!display) return { first: null, last: null };
   const [first, ...rest] = display.split(" ");
   return { first, last: rest.length ? rest.join(" ") : null };
 }
 
-/** Ciudad para comparar. */
+/** City for comparison. */
 export function normCity(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   const s = raw.trim().replace(/\s+/g, " ");
@@ -77,17 +77,16 @@ export function normCity(raw: string | null | undefined): string | null {
 
 function validDate(y: number, m: number, d: number, hh = 0, mi = 0, ss = 0): Date | null {
   if (m < 1 || m > 12 || d < 1 || d > 31 || hh > 23 || mi > 59 || ss > 59) return null;
-  // Hora local de Madrid: se guarda como fecha UTC aproximando +01:00 (sin adivinar el horario de verano)
+  // Madrid local time, held in a UTC Date object only as a container (no time zone guessing)
   const dt = new Date(Date.UTC(y, m - 1, d, hh, mi, ss));
-  // 31/02 no existe: Date lo convertiría en 03/03, así que lo comprobamos
+  // 31/02 does not exist: Date would roll it over to 03/03, so we check
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
   return dt;
 }
 
-/** Fecha en dd/mm/yyyy[ HH:MM] o yyyy-mm-dd[ HH:MM[:SS]]. Cualquier otra
- * cosa (o una fecha imposible como 31/02) devuelve null. Devuelve la hora
- * local de Madrid como cadena ISO sin zona, que Postgres interpreta en
- * Europe/Madrid. */
+/** Date in dd/mm/yyyy[ HH:MM] or yyyy-mm-dd[ HH:MM[:SS]]. Anything else
+ * (or an impossible date such as 31/02) returns null. Returns Madrid local
+ * time as an ISO string without zone, which Postgres reads as Europe/Madrid. */
 export function normDate(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   const s = raw.trim();
@@ -105,8 +104,8 @@ export function normDate(raw: string | null | undefined): string | null {
 }
 function iso(d: Date) { return d.toISOString().slice(0, 19); }
 
-/** Importe en euros: acepta "75.00", "75,00" y "75". Rechaza "1.234,50"
- * ambiguos con más de un separador y cualquier texto. */
+/** Amount in euros: accepts "75.00", "75,00" and "75". Rejects ambiguous
+ * "1.234,50" with more than one separator, and any text. */
 export function normAmount(raw: string | null | undefined): number | null {
   if (raw == null) return null;
   const s = raw.trim().replace(/\s?€$/, "");
@@ -114,11 +113,11 @@ export function normAmount(raw: string | null | undefined): number | null {
   return Number(s.replace(",", "."));
 }
 
-/** Sí / no de un formulario. Vacío o cualquier otra cosa = null (no es un sí). */
+/** Yes / no from a form (English or Spanish). Empty or anything else = null (not a yes). */
 export function normYesNo(raw: string | null | undefined): boolean | null {
   if (raw == null) return null;
   const s = stripAccents(raw.trim().toLowerCase());
-  if (["si", "s", "yes", "true", "1"].includes(s)) return true;
+  if (["yes", "y", "si", "s", "true", "1"].includes(s)) return true;
   if (["no", "n", "false", "0"].includes(s)) return false;
   return null;
 }
