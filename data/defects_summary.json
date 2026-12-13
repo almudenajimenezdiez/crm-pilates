@@ -1,0 +1,34 @@
+{
+  "filas": {
+    "reservas": 520,
+    "tpv": 150,
+    "prueba": 120,
+    "total": 790
+  },
+  "personas_reales_en_los_datos": 221,
+  "personas_en_mas_de_una_fuente": 88,
+  "personas_con_dos_emails_mismo_movil": 12,
+  "parejas_que_comparten_email": 2,
+  "homonimas_mismo_nombre_y_ciudad": 3,
+  "clientas_que_cambiaron_de_movil": 3,
+  "defectos_por_fila": {
+    "sin_telefono": 43,
+    "email_vacio": 25,
+    "segundo_email": 19,
+    "fecha_imposible": 2,
+    "telefono_en_nombre": 8,
+    "duplicado_exacto": 15,
+    "solo_tienda": 15,
+    "bono_por_caducar": 12,
+    "segunda_solicitud": 4,
+    "homonima": 3,
+    "sin_movil": 2,
+    "cambio_movil": 3
+  },
+  "formatos_fecha": {
+    "reservas": "dd/mm/yyyy HH:MM",
+    "tpv": "yyyy-mm-dd HH:MM:SS",
+    "prueba": "dd/mm/yyyy"
+  },
+  "importes": "en el TPV ~30% usan coma decimal (75,00) y el resto punto (75.00)"
+}
