@@ -17,8 +17,8 @@ const SEGMENTS = [
   {
     name: "Trigger: bono a punto de caducar",
     activation_row: "Producto con ciclo de reposición conocido",
-    description: "Su último bono caduca en los próximos 21 días. Recordatorio de renovación. 10% de grupo de control para medir si el aviso funciona.",
-    criteria: { channel: "email", bono_expires_within_days: 21, control_pct: 10 },
+    description: "Su último bono caduca en los próximos 21 días. Recordatorio de renovación. 20% de grupo de control para medir si el aviso funciona.",
+    criteria: { channel: "email", bono_expires_within_days: 21, control_pct: 20 },
   },
 ];
 

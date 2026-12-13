@@ -8,7 +8,7 @@ const LIFECYCLES = ["prospecto", "nueva", "recurrente", "inactiva"];
 const PRESETS: { label: string; row: string; c: Criteria }[] = [
   { label: "Conversión de prospectos", row: "Prospecto con consentimiento que nunca compró", c: { channel: "whatsapp", lifecycle: ["prospecto"], never_bought: true, acquisition_source: "prueba" } },
   { label: "Reactivación (9 meses)", row: "Con consentimiento, sin interacción en nueve meses", c: { channel: "email", min_recency_days: 270, lifecycle: ["inactiva"] } },
-  { label: "Bono a punto de caducar", row: "Producto con ciclo de reposición conocido", c: { channel: "email", bono_expires_within_days: 21, control_pct: 10 } },
+  { label: "Bono a punto de caducar", row: "Producto con ciclo de reposición conocido", c: { channel: "email", bono_expires_within_days: 21, control_pct: 20 } },
   { label: "Top 10% por valor", row: "Top decil por valor", c: { channel: "email", top_decile: true } },
 ];
 
